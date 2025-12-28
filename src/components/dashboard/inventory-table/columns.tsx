@@ -60,6 +60,10 @@ export const columns: ColumnDef<Drug>[] = [
     },
   },
   {
+    accessorKey: 'code',
+    header: 'Kode',
+  },
+  {
     accessorKey: 'stock',
     header: ({ column }) => {
       return (
