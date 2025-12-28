@@ -11,10 +11,15 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
+import { useState, useEffect } from 'react';
 
 export function UserNav() {
-    const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
+  const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
+
+  useEffect(() => {
+    setUserAvatar(PlaceHolderImages.find(img => img.id === 'user-avatar'));
+  }, []);
 
   return (
     <DropdownMenu>
