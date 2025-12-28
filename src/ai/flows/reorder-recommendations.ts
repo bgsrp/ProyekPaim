@@ -1,0 +1,74 @@
+'use server';
+
+/**
+ * @fileOverview A flow for generating reorder recommendations based on stock levels and predicted demand.
+ *
+ * - reorderRecommendations - A function that generates reorder recommendations.
+ * - ReorderRecommendationsInput - The input type for the reorderRecommendations function.
+ * - ReorderRecommendationsOutput - The return type for the reorderRecommendations function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const ReorderRecommendationsInputSchema = z.object({
+  drugCode: z.string().describe('The code of the drug to generate a reorder recommendation for.'),
+  currentStock: z.number().describe('The current stock level of the drug.'),
+  reorderPoint: z.number().describe('The reorder point for the drug.'),
+  predictedDemand: z.number().describe('The predicted demand for the drug in the next 1-3 months.'),
+  leadTimeInDays: z.number().describe('The lead time in days required to receive the drug after ordering.'),
+  averageDailyUsage: z.number().describe('The average daily usage of the drug.'),
+});
+export type ReorderRecommendationsInput = z.infer<typeof ReorderRecommendationsInputSchema>;
+
+const ReorderRecommendationsOutputSchema = z.object({
+  reorderQuantity: z
+    .number()
+    .describe(
+      'The recommended quantity of the drug to reorder to minimize storage costs and prevent stockouts.'
+    ),
+  reasoning: z.string().describe('The reasoning behind the reorder quantity recommendation.'),
+});
+export type ReorderRecommendationsOutput = z.infer<typeof ReorderRecommendationsOutputSchema>;
+
+export async function reorderRecommendations(
+  input: ReorderRecommendationsInput
+): Promise<ReorderRecommendationsOutput> {
+  return reorderRecommendationsFlow(input);
+}
+
+const reorderRecommendationsPrompt = ai.definePrompt({
+  name: 'reorderRecommendationsPrompt',
+  input: {schema: ReorderRecommendationsInputSchema},
+  output: {schema: ReorderRecommendationsOutputSchema},
+  prompt: `You are an expert logistics manager in a hospital setting. Based on the current stock level, reorder point, predicted demand, lead time, and average daily usage of a particular drug, you must recommend a reorder quantity that minimizes storage costs and prevents stockouts.
+
+Drug Code: {{{drugCode}}}
+Current Stock: {{{currentStock}}}
+Reorder Point: {{{reorderPoint}}}
+Predicted Demand (next 1-3 months): {{{predictedDemand}}}
+Lead Time (days): {{{leadTimeInDays}}}
+Average Daily Usage: {{{averageDailyUsage}}}
+
+Consider these factors:
+- Safety stock to cover unexpected demand spikes during the lead time.
+- Storage capacity and costs.
+- Potential waste from expired drugs.
+
+Provide a concise recommendation for the reorder quantity and a brief explanation of your reasoning.
+
+Reorder Quantity: {{reorderQuantity}}
+Reasoning: {{reasoning}}`,
+});
+
+const reorderRecommendationsFlow = ai.defineFlow(
+  {
+    name: 'reorderRecommendationsFlow',
+    inputSchema: ReorderRecommendationsInputSchema,
+    outputSchema: ReorderRecommendationsOutputSchema,
+  },
+  async input => {
+    const {output} = await reorderRecommendationsPrompt(input);
+    return output!;
+  }
+);

@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/demand-forecasting.ts';
+import '@/ai/flows/reorder-recommendations.ts';
+import '@/ai/flows/early-procurement-warnings.ts';
