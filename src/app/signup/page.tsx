@@ -15,6 +15,8 @@ import { Label } from '@/components/ui/label';
 import { useFirebase } from '@/firebase';
 import Link from 'next/link';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
@@ -22,7 +24,8 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { auth, user, isUserLoading } = useFirebase();
+  const { auth, firestore, user, isUserLoading } = useFirebase();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -39,8 +42,23 @@ export default function SignupPage() {
     setLoading(true);
     setError(null);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      // Listener onAuthStateChanged akan menangani pengalihan ke dasbor
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const newUser = userCredential.user;
+
+      // Save user profile to Firestore
+      const userDocRef = doc(firestore, 'users', newUser.uid);
+      await setDoc(userDocRef, {
+        uid: newUser.uid,
+        email: newUser.email,
+        role: 'manager', // Default role for new users
+        createdAt: new Date().toISOString(),
+      });
+      
+      toast({
+          title: "Akun berhasil dibuat!",
+          description: "Anda akan diarahkan ke dasbor."
+      })
+      // The onAuthStateChanged listener in the layout will handle the redirect.
     } catch (err: any) {
       let friendlyMessage = 'Terjadi kesalahan saat membuat akun.';
       switch (err.code) {

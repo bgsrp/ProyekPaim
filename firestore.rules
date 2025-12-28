@@ -12,9 +12,7 @@
  * Key Security Decisions:
  * - Authenticated Access Only: All read and write operations across the entire database are
  *   restricted to signed-in users. There is no public access.
- * - No Per-User Ownership: The provided data models do not include user-specific ownership fields
- *   (e.g., `creatorId`, `userId`). Therefore, the rules grant access to the entire pool of
- *   authenticated users rather than restricting documents to individual owners.
+ * - Per-User Ownership: Users can only read their own profile data.
  * - Relational Integrity over Schema Validation: In line with the prototyping philosophy, these rules
  *   do not enforce strict data shapes or types. However, they do enforce the integrity of
  *   relationships between documents (e.g., ensuring a transaction's `drugId` matches its parent
@@ -36,6 +34,19 @@ service cloud.firestore {
     // Helper functions for readable and reusable logic
     function isSignedIn() {
       return request.auth != null;
+    }
+
+    /**
+     * @description Manages user profiles. Users can only manage their own profile.
+     * @path /users/{userId}
+     * @allow (read, update) A user can read or update their own profile document.
+     * @deny (list, create, delete) No one can list all users, create a profile for another user, or delete profiles.
+     * @principle Enforces strict user-level ownership of data.
+     */
+    match /users/{userId} {
+      allow read, update: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow list, delete: if false;
     }
 
     /**

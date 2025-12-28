@@ -1,5 +1,17 @@
 {
   "entities": {
+    "User": {
+      "title": "User",
+      "type": "object",
+      "description": "Represents an application user.",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique ID from Firebase Auth." },
+        "email": { "type": "string", "description": "The user's email address.", "format": "email" },
+        "role": { "type": "string", "description": "The user's role.", "enum": ["manager", "staff", "admin"] },
+        "createdAt": { "type": "string", "description": "The date the user was created.", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
     "Drug": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Drug",
@@ -296,6 +308,16 @@
   },
   "firestore": {
     "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores application user profiles. The document ID is the user's Firebase Auth UID."
+        }
+      },
       {
         "path": "/drugs/{drugId}",
         "definition": {
