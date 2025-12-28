@@ -110,8 +110,8 @@ export default function DashboardLayout({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <div className="flex min-h-screen w-full flex-col">
-          <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-50">
+        <div className="flex min-h-screen w-full flex-col bg-background/90">
+          <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-transparent backdrop-blur-sm px-4 md:px-6 z-50">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="md:hidden">
                 <Menu />
