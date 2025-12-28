@@ -14,9 +14,8 @@ const generateHistoricalData = (baseUsage: number) => {
   return JSON.stringify(data);
 };
 
-export const mockDrugs: Drug[] = [
+export const mockDrugs: Omit<Drug, 'id'>[] = [
   {
-    id: '1',
     name: 'Paracetamol 500mg',
     code: 'PML-001',
     category: 'Analgesic',
@@ -29,9 +28,10 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 85 }).toISOString(),
     historicalData: generateHistoricalData(1200),
     averageDailyUsage: 40,
+    purchasePrice: 500,
+    unit: 'tablet',
   },
   {
-    id: '2',
     name: 'Amoxicillin 250mg',
     code: 'AMX-002',
     category: 'Antibiotic',
@@ -44,9 +44,10 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 120 }).toISOString(),
     historicalData: generateHistoricalData(400),
     averageDailyUsage: 15,
+    purchasePrice: 1200,
+    unit: 'kapsul',
   },
   {
-    id: '3',
     name: 'Ibuprofen 200mg',
     code: 'IBP-003',
     category: 'NSAID',
@@ -59,9 +60,10 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 300 }).toISOString(),
     historicalData: generateHistoricalData(2000),
     averageDailyUsage: 65,
+    purchasePrice: 800,
+    unit: 'tablet',
   },
   {
-    id: '4',
     name: 'Lisinopril 10mg',
     code: 'LSN-004',
     category: 'Antihypertensive',
@@ -74,9 +76,10 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 45 }).toISOString(),
     historicalData: generateHistoricalData(700),
     averageDailyUsage: 25,
+    purchasePrice: 2500,
+    unit: 'tablet',
   },
   {
-    id: '5',
     name: 'Metformin 500mg',
     code: 'MTF-005',
     category: 'Antidiabetic',
@@ -89,9 +92,10 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 200 }).toISOString(),
     historicalData: generateHistoricalData(850),
     averageDailyUsage: 30,
+    purchasePrice: 1500,
+    unit: 'tablet',
   },
     {
-    id: '6',
     name: 'Salbutamol Inhaler',
     code: 'SLB-006',
     category: 'Bronchodilator',
@@ -104,9 +108,10 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 180 }).toISOString(),
     historicalData: generateHistoricalData(250),
     averageDailyUsage: 8,
+    purchasePrice: 75000,
+    unit: 'inhaler',
   },
   {
-    id: '7',
     name: 'Cetirizine 10mg',
     code: 'CTZ-007',
     category: 'Antihistamine',
@@ -119,9 +124,10 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 365 }).toISOString(),
     historicalData: generateHistoricalData(1500),
     averageDailyUsage: 50,
+    purchasePrice: 600,
+    unit: 'tablet',
   },
   {
-    id: '8',
     name: 'Aspirin 81mg',
     code: 'ASP-008',
     category: 'Antiplatelet',
@@ -134,5 +140,7 @@ export const mockDrugs: Drug[] = [
     expiryDate: add(new Date(), { days: 400 }).toISOString(),
     historicalData: generateHistoricalData(500),
     averageDailyUsage: 18,
+    purchasePrice: 400,
+    unit: 'tablet',
   },
 ];

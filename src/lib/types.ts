@@ -12,4 +12,6 @@ export interface Drug {
   expiryDate: string;
   historicalData: string;
   averageDailyUsage: number;
+  purchasePrice: number;
+  unit: string;
 }
