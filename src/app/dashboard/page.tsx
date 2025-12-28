@@ -28,6 +28,7 @@ import {
 
 export default function DashboardPage() {
   const firestore = useFirestore();
+  const { toast } = useToast();
   const drugsCollection = useMemoFirebase(
     () => (firestore ? collection(firestore, 'drugs') : null),
     [firestore]
