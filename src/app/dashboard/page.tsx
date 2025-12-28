@@ -6,6 +6,7 @@ import {
   PackageCheck,
   Truck,
   PlusCircle,
+  PackageX
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { DataTable } from '@/components/dashboard/inventory-table/data-table';
@@ -44,13 +45,13 @@ export default function DashboardPage() {
       const drugsCol = collection(firestore, 'drugs');
       mockDrugs.forEach((drug) => {
         const docRef = doc(drugsCol); 
-        batch.set(docRef, drug);
+        batch.set(docRef, { ...drug, id: docRef.id });
       });
       
       const suppliersCol = collection(firestore, 'suppliers');
        mockSuppliers.forEach((supplier) => {
         const docRef = doc(suppliersCol);
-        batch.set(docRef, supplier);
+        batch.set(docRef, { ...supplier, id: docRef.id });
       });
 
       await batch.commit();
@@ -71,8 +72,12 @@ export default function DashboardPage() {
   };
 
   const totalDrugs = drugs?.length ?? 0;
+  
+  const inStockDrugs = drugs?.filter((drug) => drug.stock > 0).length ?? 0;
+
   const lowStockDrugs =
-    drugs?.filter((drug) => drug.stock < drug.reorderPoint).length ?? 0;
+    drugs?.filter((drug) => drug.stock > 0 && drug.stock < drug.reorderPoint).length ?? 0;
+    
   const expiringSoonDrugs =
     drugs?.filter(
       (drug) =>
@@ -134,13 +139,13 @@ export default function DashboardPage() {
           title="Total Produk"
           value={totalDrugs.toString()}
           icon={Package}
-          description="Jumlah obat unik"
+          description="Jumlah jenis obat unik"
         />
         <StatCard
           title="Stok Tersedia"
-          value={(totalDrugs - lowStockDrugs).toString()}
+          value={inStockDrugs.toString()}
           icon={PackageCheck}
-          description="Produk dengan tingkat stok aman"
+          description="Produk dengan stok di atas nol"
         />
         <StatCard
           title="Stok Menipis"

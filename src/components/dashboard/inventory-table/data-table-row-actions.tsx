@@ -29,21 +29,20 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import {
   earlyProcurementWarningsAction,
   reorderRecommendationsAction,
 } from '@/app/actions';
 import { useState } from 'react';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ReorderRecommendationsOutput } from '@/ai/flows/reorder-recommendations';
 import type { EarlyProcurementWarningsOutput } from '@/ai/flows/early-procurement-warnings';
 import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { doc, writeBatch, collection, query, where, getDocs } from 'firebase/firestore';
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -96,20 +95,37 @@ export function DataTableRowActions<TData>({
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const {toast} = useToast();
 
   const handleDelete = async () => {
     if (!firestore) return;
     setIsDeleting(true);
     try {
-      const drugRef = doc(firestore, 'drugs', drug.id);
-      await deleteDoc(drugRef);
+        const batch = writeBatch(firestore);
+
+        // 1. Reference to the drug to be deleted
+        const drugRef = doc(firestore, 'drugs', drug.id);
+
+        // 2. Find and delete all related transactions
+        const transactionsQuery = query(collection(firestore, 'transactions'), where('drugId', '==', drug.id));
+        const transactionsSnapshot = await getDocs(transactionsQuery);
+        transactionsSnapshot.forEach(doc => {
+            batch.delete(doc.ref);
+        });
+
+        // 3. Delete the drug itself
+        batch.delete(drugRef);
+        
+        // 4. Commit the batch
+        await batch.commit();
+
       toast({
         title: 'Obat Dihapus',
-        description: `${drug.name} telah berhasil dihapus dari inventaris.`,
+        description: `${drug.name} dan semua transaksinya telah berhasil dihapus.`,
       });
       setIsAlertOpen(false); // Close confirmation dialog
     } catch (error) {
-      console.error('Error deleting document:', error);
+      console.error('Error deleting document and its transactions:', error);
       toast({
         variant: 'destructive',
         title: 'Gagal Menghapus',
@@ -215,7 +231,7 @@ export function DataTableRowActions<TData>({
             <AlertDialogDescription>
               Tindakan ini tidak dapat dibatalkan. Ini akan menghapus data obat
               <span className="font-semibold"> {drug.name} </span>
-              secara permanen dari server.
+              dan semua riwayat transaksinya secara permanen.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

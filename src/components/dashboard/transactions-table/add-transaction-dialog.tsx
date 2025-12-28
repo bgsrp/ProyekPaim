@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -42,15 +42,23 @@ import { useToast } from '@/hooks/use-toast';
 const formSchema = z.object({
   drugId: z.string().min(1, { message: "Obat harus dipilih." }),
   type: z.enum(["incoming", "outgoing"], { required_error: "Tipe transaksi harus dipilih." }),
-  quantity: z.coerce.number().int().positive({ message: "Jumlah harus angka positif lebih dari 0." }),
+  quantity: z.coerce.number().int().gt(0, { message: "Jumlah harus lebih besar dari 0." }),
   batchNumber: z.string().min(1, { message: "Nomor batch harus diisi." }),
   expiryDate: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Tanggal kadaluarsa tidak valid." }),
   supplierId: z.string().optional(),
-}).refine(data => !(data.type === 'incoming' && !data.supplierId), {
+}).refine(data => data.type !== 'incoming' || (data.type === 'incoming' && data.supplierId && data.supplierId.length > 0), {
     message: "Pemasok harus dipilih untuk transaksi obat masuk.",
     path: ["supplierId"],
 });
 
+const defaultValues = {
+    drugId: '',
+    type: 'incoming' as const,
+    quantity: 0,
+    batchNumber: '',
+    expiryDate: '',
+    supplierId: '',
+};
 
 export function AddTransactionDialog({ drugs, suppliers }: { drugs: Drug[], suppliers: Supplier[] }) {
     const [open, setOpen] = useState(false);
@@ -60,15 +68,14 @@ export function AddTransactionDialog({ drugs, suppliers }: { drugs: Drug[], supp
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
-        defaultValues: {
-            drugId: '',
-            type: 'incoming',
-            quantity: 0,
-            batchNumber: '',
-            expiryDate: '',
-            supplierId: '',
-        },
+        defaultValues,
     });
+
+    useEffect(() => {
+        if (open) {
+            form.reset(defaultValues);
+        }
+    }, [open, form]);
 
     const transactionType = form.watch('type');
 
@@ -118,7 +125,6 @@ export function AddTransactionDialog({ drugs, suppliers }: { drugs: Drug[], supp
                 description: "Stok obat telah diperbarui dan transaksi telah dicatat.",
             });
             setOpen(false);
-            form.reset();
 
         } catch (error: any) {
             console.error("Transaction failed: ", error);
@@ -187,7 +193,7 @@ export function AddTransactionDialog({ drugs, suppliers }: { drugs: Drug[], supp
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Pemasok</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value} defaultValue="">
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Pilih pemasok" />
@@ -211,7 +217,7 @@ export function AddTransactionDialog({ drugs, suppliers }: { drugs: Drug[], supp
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Obat</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value} defaultValue="">
                             <FormControl>
                             <SelectTrigger>
                                 <SelectValue placeholder="Pilih obat yang ditransaksikan" />
