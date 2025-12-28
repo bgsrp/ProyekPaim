@@ -19,7 +19,7 @@ export default function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <body className={`font-sans antialiased ${inter.variable}`}>
-        <div className="bg-fade-container"></div>
+        <div className="bg-fade-overlay"></div>
         <FirebaseClientProvider>{children}</FirebaseClientProvider>
         <Toaster />
       </body>

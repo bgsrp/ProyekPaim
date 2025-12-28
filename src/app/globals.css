@@ -70,23 +70,26 @@ body {
   body {
     @apply bg-background text-foreground;
   }
-  .bg-fade-container {
-    @apply fixed inset-0 -z-10;
-  }
-  .bg-fade-container::before {
-    content: '';
-    @apply absolute inset-0 bg-cover bg-center bg-no-repeat;
-    background-image: url('https://images.unsplash.com/photo-1586773860417-e4516658f273?q=80&w=2070&auto=format&fit=crop');
-    filter: blur(2px) grayscale(50%);
-    opacity: 0.15;
-  }
-  .bg-fade-container::after {
-    content: '';
-    @apply absolute inset-0;
-    background: linear-gradient(to bottom, transparent 0%, hsl(var(--background)) 80%);
-  }
+}
 
-  .dark .bg-fade-container::after {
+.bg-fade-overlay {
+  @apply fixed inset-0 -z-10;
+}
+
+.bg-fade-overlay::before {
+  content: '';
+  @apply absolute inset-0 bg-cover bg-center;
+  background-image: url('https://images.unsplash.com/photo-1586773860417-e4516658f273?q=80&w=2070&auto=format&fit=crop');
+  filter: blur(2px) grayscale(50%);
+  opacity: 0.1;
+}
+
+.bg-fade-overlay::after {
+  content: '';
+  @apply absolute inset-0;
+  background: linear-gradient(to bottom, transparent 0%, hsl(var(--background)) 90%);
+}
+
+.dark .bg-fade-overlay::after {
     background: linear-gradient(to bottom, transparent 0%, hsl(var(--background)) 70%);
-  }
 }

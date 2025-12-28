@@ -94,7 +94,7 @@ export default function LoginPage() {
 
   const handleDemoLogin = (demoEmail: string, demoPass: string) => {
     setEmail(demoEmail);
-setPassword(demoPass);
+    setPassword(demoPass);
   }
 
   if (isUserLoading || user) {
@@ -106,7 +106,7 @@ setPassword(demoPass);
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4">
       <Card className="w-full max-w-sm mb-6">
         <CardHeader>
           <CardTitle className="text-2xl">Masuk</CardTitle>
