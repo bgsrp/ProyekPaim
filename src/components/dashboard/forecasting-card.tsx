@@ -49,7 +49,7 @@ export function ForecastingCard({ drugs }: { drugs: Drug[] }) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please select a drug.',
+        description: 'Silakan pilih obat.',
       });
       return;
     }
@@ -73,9 +73,9 @@ export function ForecastingCard({ drugs }: { drugs: Drug[] }) {
       console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Forecasting Failed',
+        title: 'Peramalan Gagal',
         description:
-          'Could not generate forecast. The model may have returned an invalid format.',
+          'Tidak dapat membuat peramalan. Model mungkin mengembalikan format yang tidak valid.',
       });
     } finally {
       setLoading(false);
@@ -85,18 +85,18 @@ export function ForecastingCard({ drugs }: { drugs: Drug[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Demand Forecasting</CardTitle>
+        <CardTitle>Peramalan Permintaan</CardTitle>
         <CardDescription>
-          Predict future drug demand using historical data.
+          Prediksi permintaan obat di masa depan menggunakan data historis.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="grid gap-2 flex-1">
-            <Label htmlFor="drug-select">Select Drug</Label>
+            <Label htmlFor="drug-select">Pilih Obat</Label>
             <Select onValueChange={setSelectedDrugId} value={selectedDrugId ?? undefined}>
               <SelectTrigger id="drug-select">
-                <SelectValue placeholder="Select a drug..." />
+                <SelectValue placeholder="Pilih obat..." />
               </SelectTrigger>
               <SelectContent>
                 {drugs.map((drug) => (
@@ -108,7 +108,7 @@ export function ForecastingCard({ drugs }: { drugs: Drug[] }) {
             </Select>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="horizon-select">Forecast Horizon (Months)</Label>
+            <Label htmlFor="horizon-select">Horison Peramalan (Bulan)</Label>
             <Select
               onValueChange={(val) => setForecastHorizon(parseInt(val))}
               defaultValue="1"
@@ -117,15 +117,15 @@ export function ForecastingCard({ drugs }: { drugs: Drug[] }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">1 Month</SelectItem>
-                <SelectItem value="2">2 Months</SelectItem>
-                <SelectItem value="3">3 Months</SelectItem>
+                <SelectItem value="1">1 Bulan</SelectItem>
+                <SelectItem value="2">2 Bulan</SelectItem>
+                <SelectItem value="3">3 Bulan</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
         <Button onClick={handleForecast} disabled={loading}>
-          {loading ? 'Generating Forecast...' : 'Run Forecast'}
+          {loading ? 'Membuat Peramalan...' : 'Jalankan Peramalan'}
         </Button>
 
         <div className="pt-4">
@@ -133,7 +133,7 @@ export function ForecastingCard({ drugs }: { drugs: Drug[] }) {
           {result && (
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <h3 className="font-semibold mb-2">Forecasted Demand</h3>
+                <h3 className="font-semibold mb-2">Permintaan yang Diramalkan</h3>
                 <div className="h-80 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={result.forecastData}>
@@ -145,16 +145,16 @@ export function ForecastingCard({ drugs }: { drugs: Drug[] }) {
                       <Bar
                         dataKey="quantity"
                         fill="hsl(var(--primary))"
-                        name="Forecasted Quantity"
+                        name="Kuantitas yang Diramalkan"
                       />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
               <div>
-                 <h3 className="font-semibold mb-2">AI Recommendation</h3>
+                 <h3 className="font-semibold mb-2">Rekomendasi AI</h3>
                 <Alert>
-                  <AlertTitle>Reorder Recommendation</AlertTitle>
+                  <AlertTitle>Rekomendasi Pemesanan Ulang</AlertTitle>
                   <AlertDescription>
                     {result.reorderRecommendation}
                   </AlertDescription>

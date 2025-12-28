@@ -18,28 +18,28 @@ export default function DashboardPage() {
     <>
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard
-          title="Total Products"
+          title="Total Produk"
           value={totalDrugs.toString()}
           icon={Package}
-          description="Number of unique drugs"
+          description="Jumlah obat unik"
         />
         <StatCard
-          title="In Stock"
+          title="Stok Tersedia"
           value={(totalDrugs - lowStockDrugs).toString()}
           icon={PackageCheck}
-          description="Products with healthy stock levels"
+          description="Produk dengan tingkat stok aman"
         />
         <StatCard
-          title="Low Stock"
+          title="Stok Menipis"
           value={lowStockDrugs.toString()}
           icon={AlertTriangle}
-          description="Products below reorder point"
+          description="Produk di bawah titik pemesanan ulang"
         />
         <StatCard
-          title="Expiring Soon"
+          title="Segera Kedaluwarsa"
           value={expiringSoonDrugs.toString()}
           icon={Truck}
-          description="Products expiring in 90 days"
+          description="Produk kedaluwarsa dalam 90 hari"
         />
       </div>
       <div>

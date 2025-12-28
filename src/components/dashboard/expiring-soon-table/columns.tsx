@@ -6,19 +6,20 @@ import { Button } from '@/components/ui/button';
 import { ArrowUpDown } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
+import { id } from 'date-fns/locale';
 
 export const columns: ColumnDef<Drug>[] = [
   {
     accessorKey: 'name',
-    header: 'Name',
+    header: 'Nama',
   },
   {
     accessorKey: 'code',
-    header: 'Code',
+    header: 'Kode',
   },
   {
     accessorKey: 'stock',
-    header: 'Stock Quantity',
+    header: 'Jumlah Stok',
   },
   {
     accessorKey: 'expiryDate',
@@ -28,14 +29,14 @@ export const columns: ColumnDef<Drug>[] = [
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
-          Expiry Date
+          Tanggal Kedaluwarsa
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
       const date = new Date(row.getValue('expiryDate'));
-      const formattedDate = format(date, 'PPP');
+      const formattedDate = format(date, 'PPP', { locale: id });
       const daysLeft = differenceInDays(date, new Date());
       let badgeColor = "bg-green-500";
       if (daysLeft < 30) badgeColor = "bg-red-500";
@@ -44,7 +45,7 @@ export const columns: ColumnDef<Drug>[] = [
       return (
         <div className="flex items-center gap-2">
             <span>{formattedDate}</span>
-            <Badge className={`${badgeColor} text-white`}>{daysLeft} days left</Badge>
+            <Badge className={`${badgeColor} text-white`}>{daysLeft} hari lagi</Badge>
         </div>
       );
     },
@@ -52,6 +53,6 @@ export const columns: ColumnDef<Drug>[] = [
   },
   {
       accessorKey: 'supplier',
-      header: 'Supplier'
+      header: 'Pemasok'
   }
 ];

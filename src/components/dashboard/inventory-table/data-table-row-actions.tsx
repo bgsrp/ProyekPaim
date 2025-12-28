@@ -56,7 +56,7 @@ function AIContent<T>({
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Failed to get AI recommendation.',
+        description: 'Gagal mendapatkan rekomendasi AI.',
       });
     } finally {
       setLoading(false);
@@ -66,7 +66,7 @@ function AIContent<T>({
   return (
     <div className="space-y-4">
       <Button onClick={handleFetch} disabled={loading}>
-        {loading ? 'Generating...' : 'Get AI Recommendation'}
+        {loading ? 'Membuat...' : 'Dapatkan Rekomendasi AI'}
       </Button>
       {loading && <Skeleton className="h-24 w-full" />}
       {data && children(data)}
@@ -88,17 +88,17 @@ export function DataTableRowActions<TData>({
             className="flex h-8 w-8 p-0 data-[state=open]:bg-muted"
           >
             <MoreHorizontal className="h-4 w-4" />
-            <span className="sr-only">Open menu</span>
+            <span className="sr-only">Buka menu</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[160px]">
           <DialogTrigger asChild>
-            <DropdownMenuItem>View Details</DropdownMenuItem>
+            <DropdownMenuItem>Lihat Detail</DropdownMenuItem>
           </DialogTrigger>
-          <DropdownMenuItem>Edit</DropdownMenuItem>
+          <DropdownMenuItem>Ubah</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            Delete
+            Hapus
             <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -106,12 +106,12 @@ export function DataTableRowActions<TData>({
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{drug.name}</DialogTitle>
-          <DialogDescription>Code: {drug.code}</DialogDescription>
+          <DialogDescription>Kode: {drug.code}</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="recommendation">
           <TabsList>
-            <TabsTrigger value="recommendation">Reorder</TabsTrigger>
-            <TabsTrigger value="warning">Procurement Warning</TabsTrigger>
+            <TabsTrigger value="recommendation">Pemesanan Ulang</TabsTrigger>
+            <TabsTrigger value="warning">Peringatan Pengadaan</TabsTrigger>
           </TabsList>
           <TabsContent value="recommendation">
             <AIContent<ReorderRecommendationsOutput>
@@ -128,10 +128,10 @@ export function DataTableRowActions<TData>({
             >
               {(data) => (
                 <Alert>
-                  <AlertTitle>Reorder Recommendation</AlertTitle>
+                  <AlertTitle>Rekomendasi Pemesanan Ulang</AlertTitle>
                   <AlertDescription>
                     <p className="font-bold text-lg">
-                      Order: {data.reorderQuantity} units
+                      Pesan: {data.reorderQuantity} unit
                     </p>
                     <p className="text-sm">{data.reasoning}</p>
                   </AlertDescription>
@@ -155,14 +155,14 @@ export function DataTableRowActions<TData>({
                 <Alert
                   variant={data.shouldOrder ? 'destructive' : 'default'}
                 >
-                  <AlertTitle>Early Procurement Warning</AlertTitle>
+                  <AlertTitle>Peringatan Pengadaan Dini</AlertTitle>
                   <AlertDescription>
                     <p className="font-bold text-lg">
-                      Urgency: {data.urgency}
+                      Urgensi: {data.urgency}
                     </p>
                     {data.shouldOrder && (
                       <p className="font-semibold">
-                        Recommended Order: {data.quantityToOrder} units
+                        Pesanan yang Direkomendasikan: {data.quantityToOrder} unit
                       </p>
                     )}
                     <p className="text-sm">{data.reason}</p>

@@ -34,10 +34,10 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const navItems = [
-    { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '/dashboard/forecasting', icon: BarChart3, label: 'Forecasting' },
-    { href: '/dashboard/reports', icon: FileText, label: 'Reports' },
-    { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
+    { href: '/dashboard', icon: LayoutDashboard, label: 'Dasbor' },
+    { href: '/dashboard/forecasting', icon: BarChart3, label: 'Peramalan' },
+    { href: '/dashboard/reports', icon: FileText, label: 'Laporan' },
+    { href: '/dashboard/settings', icon: Settings, label: 'Pengaturan' },
   ];
 
   const desktopNav = (
@@ -69,7 +69,7 @@ export default function DashboardLayout({
       <SheetTrigger asChild>
         <Button variant="outline" size="icon" className="shrink-0 md:hidden">
           <Menu className="h-5 w-5" />
-          <span className="sr-only">Toggle navigation menu</span>
+          <span className="sr-only">Buka menu navigasi</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="left">

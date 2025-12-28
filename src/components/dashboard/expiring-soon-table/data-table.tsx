@@ -49,8 +49,8 @@ export function DataTable<TData, TValue>({
   return (
     <Card>
         <CardHeader>
-            <CardTitle>Expiring Soon Report</CardTitle>
-            <CardDescription>List of drugs expiring in the next 90 days.</CardDescription>
+            <CardTitle>Laporan Segera Kedaluwarsa</CardTitle>
+            <CardDescription>Daftar obat yang akan kedaluwarsa dalam 90 hari ke depan.</CardDescription>
         </CardHeader>
         <CardContent>
             <div className="rounded-md border">
@@ -96,7 +96,7 @@ export function DataTable<TData, TValue>({
                         colSpan={columns.length}
                         className="h-24 text-center"
                     >
-                        No drugs expiring soon.
+                        Tidak ada obat yang akan segera kedaluwarsa.
                     </TableCell>
                     </TableRow>
                 )}
@@ -111,7 +111,7 @@ export function DataTable<TData, TValue>({
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
                 >
-                Previous
+                Sebelumnya
                 </Button>
                 <Button
                 variant="outline"
@@ -119,7 +119,7 @@ export function DataTable<TData, TValue>({
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
                 >
-                Next
+                Berikutnya
                 </Button>
             </div>
             </div>

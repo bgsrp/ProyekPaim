@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowUpDown } from 'lucide-react';
 import { format } from 'date-fns';
+import { id } from 'date-fns/locale';
 
 export const columns: ColumnDef<Drug>[] = [
   {
@@ -20,7 +21,7 @@ export const columns: ColumnDef<Drug>[] = [
           (table.getIsSomePageRowsSelected() && 'indeterminate')
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
+        aria-label="Pilih semua"
         className="translate-y-[2px]"
       />
     ),
@@ -28,7 +29,7 @@ export const columns: ColumnDef<Drug>[] = [
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
+        aria-label="Pilih baris"
         className="translate-y-[2px]"
       />
     ),
@@ -43,7 +44,7 @@ export const columns: ColumnDef<Drug>[] = [
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
-          Name
+          Nama
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -66,7 +67,7 @@ export const columns: ColumnDef<Drug>[] = [
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
-          Stock
+          Stok
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -80,23 +81,23 @@ export const columns: ColumnDef<Drug>[] = [
     header: 'Status',
     cell: ({ row }) => {
       const drug = row.original;
-      let status: 'In Stock' | 'Low Stock' | 'Out of Stock' = 'In Stock';
+      let status: 'Stok Tersedia' | 'Stok Menipis' | 'Stok Habis' = 'Stok Tersedia';
       if (drug.stock <= 0) {
-        status = 'Out of Stock';
+        status = 'Stok Habis';
       } else if (drug.stock < drug.reorderPoint) {
-        status = 'Low Stock';
+        status = 'Stok Menipis';
       }
 
       return (
         <Badge
           variant={
-            status === 'In Stock'
+            status === 'Stok Tersedia'
               ? 'secondary'
-              : status === 'Low Stock'
+              : status === 'Stok Menipis'
               ? 'default'
               : 'destructive'
           }
-          className={status === 'Low Stock' ? 'bg-yellow-500/80 text-yellow-950' : ''}
+          className={status === 'Stok Menipis' ? 'bg-yellow-500/80 text-yellow-950' : ''}
         >
           {status}
         </Badge>
@@ -105,13 +106,13 @@ export const columns: ColumnDef<Drug>[] = [
   },
   {
     accessorKey: 'category',
-    header: 'Category',
+    header: 'Kategori',
   },
   {
     accessorKey: 'expiryDate',
-    header: 'Expiry Date',
+    header: 'Tanggal Kedaluwarsa',
     cell: ({ row }) => {
-        return <span>{format(new Date(row.getValue('expiryDate')), 'MMM yyyy')}</span>
+        return <span>{format(new Date(row.getValue('expiryDate')), 'MMM yyyy', { locale: id })}</span>
     }
   },
   {

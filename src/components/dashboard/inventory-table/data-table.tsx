@@ -78,12 +78,12 @@ export function DataTable<TData, TValue>({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Inventory</CardTitle>
+        <CardTitle>Inventaris</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex items-center py-4 gap-2">
           <Input
-            placeholder="Filter by drug name..."
+            placeholder="Saring berdasarkan nama obat..."
             value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
             onChange={(event) =>
               table.getColumn('name')?.setFilterValue(event.target.value)
@@ -93,7 +93,7 @@ export function DataTable<TData, TValue>({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="ml-auto">
-                Columns <ChevronDown className="ml-2 h-4 w-4" />
+                Kolom <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -110,7 +110,13 @@ export function DataTable<TData, TValue>({
                         column.toggleVisibility(!!value)
                       }
                     >
-                      {column.id}
+                      {column.id === 'name' ? 'Nama' :
+                       column.id === 'stock' ? 'Stok' :
+                       column.id === 'status' ? 'Status' :
+                       column.id === 'category' ? 'Kategori' :
+                       column.id === 'expiryDate' ? 'Tanggal Kedaluwarsa' :
+                       column.id === 'actions' ? 'Aksi' :
+                       column.id}
                     </DropdownMenuCheckboxItem>
                   );
                 })}
@@ -160,7 +166,7 @@ export function DataTable<TData, TValue>({
                     colSpan={columns.length}
                     className="h-24 text-center"
                   >
-                    No results.
+                    Tidak ada hasil.
                   </TableCell>
                 </TableRow>
               )}
@@ -169,8 +175,8 @@ export function DataTable<TData, TValue>({
         </div>
         <div className="flex items-center justify-end space-x-2 py-4">
           <div className="flex-1 text-sm text-muted-foreground">
-            {table.getFilteredSelectedRowModel().rows.length} of{' '}
-            {table.getFilteredRowModel().rows.length} row(s) selected.
+            {table.getFilteredSelectedRowModel().rows.length} dari{' '}
+            {table.getFilteredRowModel().rows.length} baris dipilih.
           </div>
           <div className="space-x-2">
             <Button
@@ -179,7 +185,7 @@ export function DataTable<TData, TValue>({
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
             >
-              Previous
+              Sebelumnya
             </Button>
             <Button
               variant="outline"
@@ -187,7 +193,7 @@ export function DataTable<TData, TValue>({
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
             >
-              Next
+              Berikutnya
             </Button>
           </div>
         </div>
