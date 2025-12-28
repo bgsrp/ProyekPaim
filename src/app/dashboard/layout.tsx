@@ -28,7 +28,16 @@ import { UserNav } from '@/components/layout/user-nav';
 import { useFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import type { UserProfile } from '@/lib/types';
+
+const allNavItems = [
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dasbor', roles: ['admin', 'manager', 'staff'] },
+  { href: '/dashboard/transactions', icon: ArrowLeftRight, label: 'Transaksi', roles: ['admin', 'manager', 'staff'] },
+  { href: '/dashboard/forecasting', icon: BarChart3, label: 'Peramalan', roles: ['admin', 'manager'] },
+  { href: '/dashboard/reports', icon: FileText, label: 'Laporan', roles: ['admin', 'manager'] },
+  { href: '/dashboard/settings', icon: Settings, label: 'Pengaturan', roles: ['admin'] },
+];
 
 export default function DashboardLayout({
   children,
@@ -36,29 +45,27 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { auth, user, isUserLoading } = useFirebase();
+  const { auth, user, userProfile, isUserLoading } = useFirebase();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       redirect('/login');
     }
   }, [user, isUserLoading]);
+
+  const navItems = useMemo(() => {
+    const userRole = userProfile?.role;
+    if (!userRole) return [];
+    return allNavItems.filter(item => item.roles.includes(userRole));
+  }, [userProfile]);
   
-  if (isUserLoading || !user) {
+  if (isUserLoading || !user || !userProfile) {
     return (
       <div className="flex h-screen items-center justify-center">
         <p>Memuat dasbor...</p>
       </div>
     );
   }
-
-  const navItems = [
-    { href: '/dashboard', icon: LayoutDashboard, label: 'Dasbor' },
-    { href: '/dashboard/transactions', icon: ArrowLeftRight, label: 'Transaksi' },
-    { href: '/dashboard/forecasting', icon: BarChart3, label: 'Peramalan' },
-    { href: '/dashboard/reports', icon: FileText, label: 'Laporan' },
-    { href: '/dashboard/settings', icon: Settings, label: 'Pengaturan' },
-  ];
 
   const handleLogout = () => {
     signOut(auth);

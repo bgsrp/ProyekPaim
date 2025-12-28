@@ -29,3 +29,10 @@ export interface Transaction {
 export interface TransactionWithDrugName extends Transaction {
     drugName: string;
 }
+
+export interface UserProfile {
+    uid: string;
+    email: string;
+    role: 'admin' | 'manager' | 'staff';
+    createdAt: string;
+}
