@@ -42,7 +42,7 @@ import { useToast } from '@/hooks/use-toast';
 const formSchema = z.object({
   drugId: z.string().min(1, { message: "Obat harus dipilih." }),
   type: z.enum(["incoming", "outgoing"], { required_error: "Tipe transaksi harus dipilih." }),
-  quantity: z.coerce.number().int().positive({ message: "Jumlah harus lebih dari 0." }),
+  quantity: z.coerce.number().int().positive({ message: "Jumlah harus angka positif lebih dari 0." }),
   batchNumber: z.string().min(1, { message: "Nomor batch harus diisi." }),
   expiryDate: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Tanggal kadaluarsa tidak valid." }),
 });
