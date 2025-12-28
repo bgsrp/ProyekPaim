@@ -50,9 +50,18 @@ export default function LoginPage() {
           break;
       }
       setError(friendlyMessage);
-      setLoading(false);
+    } finally {
+        setLoading(false);
     }
   };
+
+  if (isUserLoading || user) {
+      return (
+          <div className="flex h-screen items-center justify-center">
+              <p>Memuat...</p>
+          </div>
+      )
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">

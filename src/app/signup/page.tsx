@@ -40,7 +40,7 @@ export default function SignupPage() {
     setError(null);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
-      // Listener onAuthStateChanged akan menangani pengalihan
+      // Listener onAuthStateChanged akan menangani pengalihan ke dasbor
     } catch (err: any) {
       let friendlyMessage = 'Terjadi kesalahan saat membuat akun.';
       switch (err.code) {
@@ -55,9 +55,18 @@ export default function SignupPage() {
           break;
       }
       setError(friendlyMessage);
-      setLoading(false);
+    } finally {
+        setLoading(false);
     }
   };
+
+  if (isUserLoading || user) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <p>Memuat...</p>
+        </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
