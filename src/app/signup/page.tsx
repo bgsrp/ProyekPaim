@@ -45,12 +45,20 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const newUser = userCredential.user;
 
+      // Determine role based on email
+      let role = 'staff'; // Default role
+      if (email === 'manager@example.com') {
+        role = 'manager';
+      } else if (email === 'admin@example.com') {
+        role = 'admin';
+      }
+
       // Save user profile to Firestore
       const userDocRef = doc(firestore, 'users', newUser.uid);
       await setDoc(userDocRef, {
         uid: newUser.uid,
         email: newUser.email,
-        role: 'manager', // Default role for new users
+        role: role,
         createdAt: new Date().toISOString(),
       });
       
