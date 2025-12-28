@@ -92,12 +92,10 @@ export default function DashboardLayout({
           <SidebarSeparator />
           <SidebarMenu>
             <SidebarMenuItem>
-              <button onClick={handleLogout} className="w-full">
-                <SidebarMenuButton tooltip="Keluar">
-                  <LogOut />
-                  <span>Keluar</span>
-                </SidebarMenuButton>
-              </button>
+              <SidebarMenuButton onClick={handleLogout} tooltip="Keluar">
+                <LogOut />
+                <span>Keluar</span>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
