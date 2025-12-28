@@ -108,7 +108,7 @@ export function AddTransactionDialog({ drugs, suppliers }: { drugs: Drug[], supp
                     batchNumber: values.batchNumber,
                     expiryDate: new Date(values.expiryDate).toISOString(),
                     date: new Date().toISOString(),
-                    supplierId: values.supplierId,
+                    supplierId: values.type === 'incoming' ? values.supplierId : undefined,
                 };
                 firestoreTransaction.set(doc(transactionCol), newTransaction);
             });
