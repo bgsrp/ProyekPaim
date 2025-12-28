@@ -6,9 +6,9 @@ import {
   LayoutDashboard,
   Menu,
   Settings,
+  LogOut,
 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
+import { usePathname, redirect } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
@@ -19,9 +19,15 @@ import {
   SidebarMenuButton,
   SidebarProvider,
   SidebarTrigger,
+  SidebarFooter,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { PharmaInsightLogo } from '@/components/icons';
 import { UserNav } from '@/components/layout/user-nav';
+import { useFirebase } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { Button } from '@/components/ui/button';
+import { useEffect } from 'react';
 
 export default function DashboardLayout({
   children,
@@ -29,12 +35,32 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { auth, user, isUserLoading } = useFirebase();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      redirect('/login');
+    }
+  }, [user, isUserLoading]);
+  
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p>Memuat dasbor...</p>
+      </div>
+    );
+  }
+
   const navItems = [
     { href: '/dashboard', icon: LayoutDashboard, label: 'Dasbor' },
     { href: '/dashboard/forecasting', icon: BarChart3, label: 'Peramalan' },
     { href: '/dashboard/reports', icon: FileText, label: 'Laporan' },
     { href: '/dashboard/settings', icon: Settings, label: 'Pengaturan' },
   ];
+
+  const handleLogout = () => {
+    signOut(auth);
+  };
 
   return (
     <SidebarProvider>
@@ -62,6 +88,19 @@ export default function DashboardLayout({
             ))}
           </SidebarMenu>
         </SidebarContent>
+        <SidebarFooter>
+          <SidebarSeparator />
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <button onClick={handleLogout} className="w-full">
+                <SidebarMenuButton tooltip="Keluar">
+                  <LogOut />
+                  <span>Keluar</span>
+                </SidebarMenuButton>
+              </button>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <div className="flex min-h-screen w-full flex-col">
