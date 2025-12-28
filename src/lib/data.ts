@@ -1,4 +1,4 @@
-import { Drug } from '@/lib/types';
+import { Drug, Supplier } from '@/lib/types';
 import { add, sub } from 'date-fns';
 
 const generateHistoricalData = (baseUsage: number) => {
@@ -143,4 +143,11 @@ export const mockDrugs: Omit<Drug, 'id'>[] = [
     purchasePrice: 400,
     unit: 'tablet',
   },
+];
+
+export const mockSuppliers: Omit<Supplier, 'id'>[] = [
+  { name: 'Pharma Universal', contactInformation: 'contact@pharmauniversal.com' },
+  { name: 'Global Health', contactInformation: 'sales@globalhealth.com' },
+  { name: 'WellCare Pharma', contactInformation: 'orders@wellcare.com' },
+  { name: 'BreatheEasy Inc.', contactInformation: 'support@breatheeasy.com' },
 ];

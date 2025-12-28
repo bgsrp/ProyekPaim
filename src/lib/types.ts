@@ -24,6 +24,7 @@ export interface Transaction {
     quantity: number;
     batchNumber: string;
     expiryDate: string; // ISO 8601
+    supplierId?: string;
 }
 
 export interface TransactionWithDrugName extends Transaction {
@@ -36,4 +37,10 @@ export interface UserProfile {
     email: string;
     role: 'admin' | 'manager' | 'staff';
     createdAt: string;
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  contactInformation: string;
 }

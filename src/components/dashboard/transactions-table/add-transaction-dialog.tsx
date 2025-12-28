@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/form"
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Drug, Transaction } from '@/lib/types';
+import { Drug, Supplier, Transaction } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -45,10 +45,14 @@ const formSchema = z.object({
   quantity: z.coerce.number().int().positive({ message: "Jumlah harus angka positif lebih dari 0." }),
   batchNumber: z.string().min(1, { message: "Nomor batch harus diisi." }),
   expiryDate: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Tanggal kadaluarsa tidak valid." }),
+  supplierId: z.string().optional(),
+}).refine(data => !(data.type === 'incoming' && !data.supplierId), {
+    message: "Pemasok harus dipilih untuk transaksi obat masuk.",
+    path: ["supplierId"],
 });
 
 
-export function AddTransactionDialog({ drugs }: { drugs: Drug[] }) {
+export function AddTransactionDialog({ drugs, suppliers }: { drugs: Drug[], suppliers: Supplier[] }) {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const firestore = useFirestore();
@@ -62,8 +66,11 @@ export function AddTransactionDialog({ drugs }: { drugs: Drug[] }) {
             quantity: 0,
             batchNumber: '',
             expiryDate: '',
+            supplierId: '',
         },
     });
+
+    const transactionType = form.watch('type');
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         if (!firestore) return;
@@ -101,6 +108,7 @@ export function AddTransactionDialog({ drugs }: { drugs: Drug[] }) {
                     batchNumber: values.batchNumber,
                     expiryDate: new Date(values.expiryDate).toISOString(),
                     date: new Date().toISOString(),
+                    supplierId: values.supplierId,
                 };
                 firestoreTransaction.set(doc(transactionCol), newTransaction);
             });
@@ -143,29 +151,6 @@ export function AddTransactionDialog({ drugs }: { drugs: Drug[] }) {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                     control={form.control}
-                    name="drugId"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Obat</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih obat yang ditransaksikan" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {drugs.map(drug => (
-                                <SelectItem key={drug.id} value={drug.id}>{drug.name}</SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-
-                 <FormField
-                    control={form.control}
                     name="type"
                     render={({ field }) => (
                         <FormItem className="space-y-3">
@@ -191,6 +176,54 @@ export function AddTransactionDialog({ drugs }: { drugs: Drug[] }) {
                                 </RadioGroup>
                             </FormControl>
                             <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                
+                {transactionType === 'incoming' && (
+                    <FormField
+                        control={form.control}
+                        name="supplierId"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Pemasok</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Pilih pemasok" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                {suppliers.map(supplier => (
+                                    <SelectItem key={supplier.id} value={supplier.id}>{supplier.name}</SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                )}
+
+                <FormField
+                    control={form.control}
+                    name="drugId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Obat</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Pilih obat yang ditransaksikan" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {drugs.map(drug => (
+                                <SelectItem key={drug.id} value={drug.id}>{drug.name}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
                         </FormItem>
                     )}
                 />

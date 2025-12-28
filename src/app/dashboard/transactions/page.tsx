@@ -1,7 +1,7 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { type Drug, type Transaction, type TransactionWithDrugName } from '@/lib/types';
+import { type Drug, type Transaction, type TransactionWithDrugName, type Supplier } from '@/lib/types';
 import { collection } from 'firebase/firestore';
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTable } from '@/components/dashboard/transactions-table/data-table';
@@ -21,8 +21,14 @@ export default function TransactionsPage() {
         [firestore]
     );
     const { data: drugs, isLoading: isLoadingDrugs } = useCollection<Drug>(drugsCollection);
+    
+    const suppliersCollection = useMemoFirebase(
+        () => (firestore ? collection(firestore, 'suppliers') : null),
+        [firestore]
+    );
+    const { data: suppliers, isLoading: isLoadingSuppliers } = useCollection<Supplier>(suppliersCollection);
 
-    if (isLoadingTransactions || isLoadingDrugs) {
+    if (isLoadingTransactions || isLoadingDrugs || isLoadingSuppliers) {
         return (
             <div className="space-y-4">
                 <div className="flex justify-between items-center">
@@ -37,17 +43,18 @@ export default function TransactionsPage() {
     // Augment transactions with drug names and supplier
     const augmentedTransactions: TransactionWithDrugName[] = transactions?.map(tx => {
         const drug = drugs?.find(d => d.id === tx.drugId);
+        const supplier = suppliers?.find(s => s.id === tx.supplierId);
         return {
             ...tx,
             drugName: drug?.name || 'Unknown',
-            supplier: drug?.supplier || 'Unknown',
+            supplier: supplier?.name || drug?.supplier || 'Unknown',
         }
     }) ?? [];
 
 
     return (
         <div className="space-y-4">
-            <DataTable columns={columns} data={augmentedTransactions} drugs={drugs ?? []} />
+            <DataTable columns={columns} data={augmentedTransactions} drugs={drugs ?? []} suppliers={suppliers ?? []} />
         </div>
     )
 }

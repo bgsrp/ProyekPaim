@@ -42,18 +42,20 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AddTransactionDialog } from './add-transaction-dialog';
-import { Drug, TransactionWithDrugName } from '@/lib/types';
+import { Drug, Supplier, TransactionWithDrugName } from '@/lib/types';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   drugs: Drug[];
+  suppliers: Supplier[];
 }
 
 export function DataTable<TData extends TransactionWithDrugName, TValue>({
   columns,
   data,
   drugs,
+  suppliers
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({});
   const [columnVisibility, setColumnVisibility] =
@@ -99,7 +101,7 @@ export function DataTable<TData extends TransactionWithDrugName, TValue>({
                 Lacak semua pergerakan obat yang masuk dan keluar dari inventaris.
                 </CardDescription>
             </div>
-            <AddTransactionDialog drugs={drugs} />
+            <AddTransactionDialog drugs={drugs} suppliers={suppliers}/>
         </div>
       </CardHeader>
       <CardContent>

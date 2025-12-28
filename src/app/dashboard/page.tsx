@@ -12,11 +12,11 @@ import { DataTable } from '@/components/dashboard/inventory-table/data-table';
 import { columns } from '@/components/dashboard/inventory-table/columns';
 import { addDays, isBefore } from 'date-fns';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { type Drug } from '@/lib/types';
+import { type Drug, type Supplier } from '@/lib/types';
 import { collection, writeBatch, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { mockDrugs } from '@/lib/data';
+import { mockDrugs, mockSuppliers } from '@/lib/data';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -43,13 +43,20 @@ export default function DashboardPage() {
       const batch = writeBatch(firestore);
       const drugsCol = collection(firestore, 'drugs');
       mockDrugs.forEach((drug) => {
-        const docRef = doc(drugsCol); // Correctly create a new document reference
+        const docRef = doc(drugsCol); 
         batch.set(docRef, drug);
       });
+      
+      const suppliersCol = collection(firestore, 'suppliers');
+       mockSuppliers.forEach((supplier) => {
+        const docRef = doc(suppliersCol);
+        batch.set(docRef, supplier);
+      });
+
       await batch.commit();
       toast({
         title: 'Berhasil',
-        description: 'Data contoh telah berhasil ditambahkan ke inventaris.',
+        description: 'Data contoh telah berhasil ditambahkan.',
       });
     } catch (error) {
       console.error('Error seeding data:', error);
