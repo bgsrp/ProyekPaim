@@ -57,8 +57,11 @@ export function AddTransactionDialog({ drugs }: { drugs: Drug[] }) {
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            batchNumber: '',
+            drugId: '',
             type: 'incoming',
+            quantity: 0,
+            batchNumber: '',
+            expiryDate: '',
         },
     });
 
