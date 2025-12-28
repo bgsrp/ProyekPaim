@@ -16,10 +16,22 @@ import { useState, useEffect } from 'react';
 
 export function UserNav() {
   const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     setUserAvatar(PlaceHolderImages.find(img => img.id === 'user-avatar'));
   }, []);
+
+  if (!isMounted) {
+    return (
+       <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+          <Avatar className="h-9 w-9">
+            <AvatarFallback>BD</AvatarFallback>
+          </Avatar>
+        </Button>
+    )
+  }
 
   return (
     <DropdownMenu>
