@@ -23,22 +23,14 @@ export function UserNav() {
     setUserAvatar(PlaceHolderImages.find(img => img.id === 'user-avatar'));
   }, []);
 
-  if (!isMounted) {
-    return (
-       <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-          <Avatar className="h-9 w-9">
-            <AvatarFallback>BD</AvatarFallback>
-          </Avatar>
-        </Button>
-    )
-  }
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={userAvatar?.imageUrl} alt="@shadcn" data-ai-hint={userAvatar?.imageHint} />
+            {isMounted && userAvatar ? (
+              <AvatarImage src={userAvatar?.imageUrl} alt="@shadcn" data-ai-hint={userAvatar?.imageHint} />
+            ) : null }
             <AvatarFallback>BD</AvatarFallback>
           </Avatar>
         </Button>
