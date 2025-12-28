@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,8 +12,9 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { initiateEmailSignIn, useFirebase } from '@/firebase';
+import { useFirebase } from '@/firebase';
 import Link from 'next/link';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -21,18 +22,34 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { auth } = useFirebase();
+  const { auth, user, isUserLoading } = useFirebase();
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      initiateEmailSignIn(auth, email, password);
-      // The onAuthStateChanged listener in the provider will handle the redirect
-      router.push('/dashboard');
+      await signInWithEmailAndPassword(auth, email, password);
+      // Listener onAuthStateChanged akan menangani pengalihan
     } catch (err: any) {
-      setError(err.message);
+      let friendlyMessage = 'Gagal masuk. Silakan coba lagi.';
+      switch (err.code) {
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential':
+          friendlyMessage = 'Email atau kata sandi salah.';
+          break;
+        case 'auth/invalid-email':
+          friendlyMessage = 'Format email tidak valid.';
+          break;
+      }
+      setError(friendlyMessage);
       setLoading(false);
     }
   };

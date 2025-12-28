@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,8 +12,9 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { initiateEmailSignUp, useFirebase } from '@/firebase';
+import { useFirebase } from '@/firebase';
 import Link from 'next/link';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
@@ -21,18 +22,39 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { auth } = useFirebase();
+  const { auth, user, isUserLoading } = useFirebase();
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password.length < 6) {
+      setError('Kata sandi harus terdiri dari minimal 6 karakter.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      initiateEmailSignUp(auth, email, password);
-      // The onAuthStateChanged listener in the provider will handle the redirect
-      router.push('/dashboard');
+      await createUserWithEmailAndPassword(auth, email, password);
+      // Listener onAuthStateChanged akan menangani pengalihan
     } catch (err: any) {
-      setError(err.message);
+      let friendlyMessage = 'Terjadi kesalahan saat membuat akun.';
+      switch (err.code) {
+        case 'auth/email-already-in-use':
+          friendlyMessage = 'Email ini sudah terdaftar. Silakan masuk.';
+          break;
+        case 'auth/invalid-email':
+          friendlyMessage = 'Format email tidak valid.';
+          break;
+        case 'auth/weak-password':
+          friendlyMessage = 'Kata sandi harus terdiri dari minimal 6 karakter.';
+          break;
+      }
+      setError(friendlyMessage);
       setLoading(false);
     }
   };
