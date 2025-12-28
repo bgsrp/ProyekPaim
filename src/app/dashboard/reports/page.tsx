@@ -10,7 +10,8 @@ export default function ReportsPage() {
     );
 
     return (
-        <div>
+        <div className="space-y-4">
+            <h1 className="text-3xl font-bold tracking-tight">Laporan</h1>
             <DataTable columns={columns} data={expiringSoon} />
         </div>
     )

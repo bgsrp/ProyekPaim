@@ -16,6 +16,7 @@ export default function DashboardPage() {
 
   return (
     <>
+      <h1 className="text-3xl font-bold tracking-tight">Dasbor</h1>
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard
           title="Total Produk"
