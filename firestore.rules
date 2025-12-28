@@ -62,20 +62,6 @@ service cloud.firestore {
       allow update, delete: if isSignedIn() && resource != null;
 
       /**
-       * @description Manages financial or stock movement records for a specific drug.
-       * @path /drugs/{drugId}/transactions/{transactionId}
-       * @allow (create) An authenticated user adds a new transaction for drug 'drug123', ensuring the document data contains `drugId: 'drug123'`.
-       * @deny (create) An authenticated user tries to create a transaction for 'drug123' but the document data specifies `drugId: 'drug456'`.
-       * @principle Enforces relational integrity by ensuring subcollection documents correctly reference their parent document's ID.
-       */
-      match /transactions/{transactionId} {
-        allow get, list: if isSignedIn();
-        allow create: if isSignedIn() && request.resource.data.drugId == drugId;
-        allow update: if isSignedIn() && resource != null && request.resource.data.drugId == resource.data.drugId;
-        allow delete: if isSignedIn() && resource != null;
-      }
-
-      /**
        * @description Manages historical usage data for a specific drug.
        * @path /drugs/{drugId}/historicalUsage/{historicalUsageId}
        * @allow (create) An authenticated user adds a historical usage record for drug 'drug123' with `drugId: 'drug123'` in the data.
@@ -117,6 +103,18 @@ service cloud.firestore {
         allow delete: if isSignedIn() && resource != null;
       }
     }
+    
+    /**
+     * @description Manages financial or stock movement records for all drugs.
+     * @path /transactions/{transactionId}
+     * @allow (read, write) Any authenticated user can read and write transactions.
+     * @deny An anonymous user attempts to access transaction data.
+     * @principle Enforces that all transaction operations require authentication. This collection is a top-level collection for easy querying.
+     */
+    match /transactions/{transactionId} {
+      allow read, write: if isSignedIn();
+    }
+
 
     /**
      * @description Manages current stock levels for all drugs. The document ID matches the drug ID for easy lookup.

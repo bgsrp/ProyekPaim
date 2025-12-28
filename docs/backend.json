@@ -334,19 +334,15 @@
           ]
         }
       },
-      {
-        "path": "/drugs/{drugId}/transactions/{transactionId}",
+       {
+        "path": "/transactions/{transactionId}",
         "definition": {
           "entityName": "transaction",
           "schema": {
             "$ref": "#/backend/entities/Transaction"
           },
-          "description": "Stores transaction data for each drug.  Each document includes a denormalized 'drugId' to allow for direct queries. The path incorporates 'drugId' and 'transactionId'.",
+          "description": "Stores transaction data for all drugs. Each document includes a denormalized 'drugId' to allow for direct queries.",
           "params": [
-            {
-              "name": "drugId",
-              "description": "Unique identifier for the drug."
-            },
             {
               "name": "transactionId",
               "description": "Unique identifier for the transaction."

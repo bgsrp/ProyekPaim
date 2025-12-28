@@ -7,6 +7,7 @@ import {
   Menu,
   Settings,
   LogOut,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { usePathname, redirect } from 'next/navigation';
 import {
@@ -53,6 +54,7 @@ export default function DashboardLayout({
 
   const navItems = [
     { href: '/dashboard', icon: LayoutDashboard, label: 'Dasbor' },
+    { href: '/dashboard/transactions', icon: ArrowLeftRight, label: 'Transaksi' },
     { href: '/dashboard/forecasting', icon: BarChart3, label: 'Peramalan' },
     { href: '/dashboard/reports', icon: FileText, label: 'Laporan' },
     { href: '/dashboard/settings', icon: Settings, label: 'Pengaturan' },

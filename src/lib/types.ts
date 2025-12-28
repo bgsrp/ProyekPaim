@@ -15,3 +15,17 @@ export interface Drug {
   purchasePrice: number;
   unit: string;
 }
+
+export interface Transaction {
+    id: string;
+    drugId: string;
+    date: string; // ISO 8601
+    type: 'incoming' | 'outgoing';
+    quantity: number;
+    batchNumber: string;
+    expiryDate: string; // ISO 8601
+}
+
+export interface TransactionWithDrugName extends Transaction {
+    drugName: string;
+}
