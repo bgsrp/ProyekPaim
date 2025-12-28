@@ -7,16 +7,16 @@ import {
 import { cn } from '@/lib/utils';
 import type { LucideIcon } from 'lucide-react';
 
-interface StatCardProps {
+interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   title: string;
   value: string;
   icon: LucideIcon;
   description?: string;
 }
 
-export function StatCard({ title, value, icon: Icon, description }: StatCardProps) {
+export function StatCard({ title, value, icon: Icon, description, className, ...props }: StatCardProps) {
   return (
-    <Card className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+    <Card className={cn("transition-all duration-300 hover:shadow-lg hover:-translate-y-1", className)} {...props}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         <Icon className="h-4 w-4 text-muted-foreground" />

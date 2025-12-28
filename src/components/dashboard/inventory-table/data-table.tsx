@@ -33,8 +33,14 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ChevronDown } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -79,6 +85,9 @@ export function DataTable<TData, TValue>({
     <Card>
       <CardHeader>
         <CardTitle>Inventaris</CardTitle>
+        <CardDescription>
+          Kelola dan pantau semua obat di apotek Anda.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center py-4 gap-2">
@@ -93,7 +102,8 @@ export function DataTable<TData, TValue>({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="ml-auto">
-                Kolom <ChevronDown className="ml-2 h-4 w-4" />
+                <SlidersHorizontal className="mr-2 h-4 w-4" />
+                Tampilan
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -110,13 +120,19 @@ export function DataTable<TData, TValue>({
                         column.toggleVisibility(!!value)
                       }
                     >
-                      {column.id === 'name' ? 'Nama' :
-                       column.id === 'stock' ? 'Stok' :
-                       column.id === 'status' ? 'Status' :
-                       column.id === 'category' ? 'Kategori' :
-                       column.id === 'expiryDate' ? 'Tanggal Kedaluwarsa' :
-                       column.id === 'actions' ? 'Aksi' :
-                       column.id}
+                      {column.id === 'name'
+                        ? 'Nama'
+                        : column.id === 'stock'
+                        ? 'Stok'
+                        : column.id === 'status'
+                        ? 'Status'
+                        : column.id === 'category'
+                        ? 'Kategori'
+                        : column.id === 'expiryDate'
+                        ? 'Tanggal Kedaluwarsa'
+                        : column.id === 'actions'
+                        ? 'Aksi'
+                        : column.id}
                     </DropdownMenuCheckboxItem>
                   );
                 })}
@@ -152,7 +168,7 @@ export function DataTable<TData, TValue>({
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>
-                        {flexRender(
+                        {render(
                           cell.column.columnDef.cell,
                           cell.getContext()
                         )}

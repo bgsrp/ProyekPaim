@@ -65,6 +65,7 @@ export const columns: ColumnDef<Drug>[] = [
       return (
         <Button
           variant="ghost"
+          className="text-right w-full justify-end"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
           Stok
@@ -81,7 +82,8 @@ export const columns: ColumnDef<Drug>[] = [
     header: 'Status',
     cell: ({ row }) => {
       const drug = row.original;
-      let status: 'Stok Tersedia' | 'Stok Menipis' | 'Stok Habis' = 'Stok Tersedia';
+      let status: 'Stok Tersedia' | 'Stok Menipis' | 'Stok Habis' =
+        'Stok Tersedia';
       if (drug.stock <= 0) {
         status = 'Stok Habis';
       } else if (drug.stock < drug.reorderPoint) {
@@ -94,25 +96,47 @@ export const columns: ColumnDef<Drug>[] = [
             status === 'Stok Tersedia'
               ? 'secondary'
               : status === 'Stok Menipis'
-              ? 'default'
+              ? 'outline'
               : 'destructive'
           }
-          className={status === 'Stok Menipis' ? 'bg-yellow-500/80 text-yellow-950' : ''}
+          className={
+            status === 'Stok Menipis'
+              ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-800'
+              : ''
+          }
         >
           {status}
         </Badge>
       );
     },
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    },
   },
   {
     accessorKey: 'category',
     header: 'Kategori',
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    },
   },
   {
     accessorKey: 'expiryDate',
-    header: 'Tanggal Kedaluwarsa',
+    header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            Tgl Kedaluwarsa
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
     cell: ({ row }) => {
-        return <span>{format(new Date(row.getValue('expiryDate')), 'MMM yyyy', { locale: id })}</span>
+        const date = row.getValue('expiryDate');
+        if (!date || typeof date !== 'string') return null;
+        return <span>{format(new Date(date), 'dd MMM yyyy', { locale: id })}</span>
     }
   },
   {
