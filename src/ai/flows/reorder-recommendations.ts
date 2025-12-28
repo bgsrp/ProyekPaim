@@ -41,24 +41,21 @@ const reorderRecommendationsPrompt = ai.definePrompt({
   name: 'reorderRecommendationsPrompt',
   input: {schema: ReorderRecommendationsInputSchema},
   output: {schema: ReorderRecommendationsOutputSchema},
-  prompt: `You are an expert logistics manager in a hospital setting. Based on the current stock level, reorder point, predicted demand, lead time, and average daily usage of a particular drug, you must recommend a reorder quantity that minimizes storage costs and prevents stockouts.
+  prompt: `Anda adalah seorang manajer logistik ahli di lingkungan rumah sakit. Anda harus memberikan semua respons dalam Bahasa Indonesia. Berdasarkan tingkat stok saat ini, titik pemesanan ulang, permintaan prediksi, waktu tunggu, dan penggunaan harian rata-rata dari suatu obat tertentu, Anda harus merekomendasikan kuantitas pemesanan ulang yang meminimalkan biaya penyimpanan dan mencegah kehabisan stok.
 
-Drug Code: {{{drugCode}}}
-Current Stock: {{{currentStock}}}
-Reorder Point: {{{reorderPoint}}}
-Predicted Demand (next 1-3 months): {{{predictedDemand}}}
-Lead Time (days): {{{leadTimeInDays}}}
-Average Daily Usage: {{{averageDailyUsage}}}
+Kode Obat: {{{drugCode}}}
+Stok Saat Ini: {{{currentStock}}}
+Titik Pemesanan Ulang: {{{reorderPoint}}}
+Permintaan Prediksi (1-3 bulan ke depan): {{{predictedDemand}}}
+Waktu Tunggu (hari): {{{leadTimeInDays}}}
+Penggunaan Harian Rata-rata: {{{averageDailyUsage}}}
 
-Consider these factors:
-- Safety stock to cover unexpected demand spikes during the lead time.
-- Storage capacity and costs.
-- Potential waste from expired drugs.
+Pertimbangkan faktor-faktor ini:
+- Stok pengaman untuk menutupi lonjakan permintaan tak terduga selama waktu tunggu.
+- Kapasitas dan biaya penyimpanan.
+- Potensi limbah dari obat yang kedaluwarsa.
 
-Provide a concise recommendation for the reorder quantity and a brief explanation of your reasoning.
-
-Reorder Quantity: {{reorderQuantity}}
-Reasoning: {{reasoning}}`,
+Berikan rekomendasi singkat untuk kuantitas pemesanan ulang dan penjelasan singkat mengenai alasan Anda.`,
 });
 
 const reorderRecommendationsFlow = ai.defineFlow(

@@ -46,20 +46,20 @@ const forecastDemandPrompt = ai.definePrompt({
   name: 'forecastDemandPrompt',
   input: {schema: ForecastDemandInputSchema},
   output: {schema: ForecastDemandOutputSchema},
-  prompt: `You are a logistics expert in the pharmaceutical industry.
+  prompt: `Anda adalah seorang ahli logistik di industri farmasi. Anda harus memberikan semua respons dalam Bahasa Indonesia.
 
-You are tasked with forecasting the demand for drugs in a hospital setting.  Based on historical data, you will forecast the demand for the next 1-3 months and provide a reorder recommendation.
+Anda ditugaskan untuk meramalkan permintaan obat di sebuah rumah sakit. Berdasarkan data historis, Anda akan meramalkan permintaan untuk 1-3 bulan ke depan dan memberikan rekomendasi pemesanan ulang.
 
-Historical Data for {{{drugName}}}:
+Data Historis untuk {{{drugName}}}:
 {{historicalData}}
 
-Forecast Horizon: {{forecastHorizonMonths}} months
+Horison Peramalan: {{forecastHorizonMonths}} bulan
 
-Provide the forecast data in JSON format with date and quantity. Then based on the forecast also provide a reorder recommendation taking into consideration typical lead times for drugs.
+Sediakan data peramalan dalam format JSON dengan tanggal dan kuantitas. Kemudian, berdasarkan peramalan tersebut, berikan juga rekomendasi pemesanan ulang dengan mempertimbangkan waktu tunggu (lead time) obat pada umumnya.
 
-Make sure the JSON is parseable.
+Pastikan JSON dapat di-parse.
 
-Follow the output schema exactly.`,
+Ikuti skema output dengan tepat.`,
 });
 
 const forecastDemandFlow = ai.defineFlow(

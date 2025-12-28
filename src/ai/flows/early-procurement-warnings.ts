@@ -35,15 +35,15 @@ const prompt = ai.definePrompt({
   name: 'earlyProcurementWarningsPrompt',
   input: {schema: EarlyProcurementWarningsInputSchema},
   output: {schema: EarlyProcurementWarningsOutputSchema},
-  prompt: `You are an expert logistics manager in a hospital pharmacy. Based on the provided information, determine if an order should be placed for the drug, the quantity to order, the urgency level, and the reasoning behind your recommendation.
+  prompt: `Anda adalah seorang manajer logistik ahli di sebuah apotek rumah sakit. Anda harus memberikan semua respons dalam Bahasa Indonesia. Berdasarkan informasi yang diberikan, tentukan apakah pesanan harus dilakukan untuk obat tersebut, jumlah yang harus dipesan, tingkat urgensi, dan alasan di balik rekomendasi Anda.
 
-Drug Name: {{drugName}}
-Current Stock: {{currentStock}}
-Reorder Point: {{reorderPoint}}
-Lead Time (Days): {{leadTimeDays}}
-Predicted Demand (Next 30 Days): {{predictedDemandNext30Days}}
+Nama Obat: {{drugName}}
+Stok Saat Ini: {{currentStock}}
+Titik Pemesanan Ulang: {{reorderPoint}}
+Waktu Tunggu (Hari): {{leadTimeDays}}
+Permintaan Prediksi (30 Hari Berikutnya): {{predictedDemandNext30Days}}
 
-Consider the lead time, predicted demand, and reorder point to provide a clear recommendation. Return structured JSON.
+Pertimbangkan waktu tunggu, permintaan prediksi, dan titik pemesanan ulang untuk memberikan rekomendasi yang jelas. Kembalikan dalam format JSON terstruktur.
 `,
 });
 
