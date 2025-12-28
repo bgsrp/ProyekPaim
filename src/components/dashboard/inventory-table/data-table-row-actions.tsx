@@ -27,12 +27,10 @@ import {
 import { useState } from 'react';
 import { toast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import {
-  EarlyProcurementWarningsOutput,
-  ReorderRecommendationsOutput,
-} from '@/ai/flows/early-procurement-warnings';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { ReorderRecommendationsOutput } from '@/ai/flows/reorder-recommendations';
+import type { EarlyProcurementWarningsOutput } from '@/ai/flows/early-procurement-warnings';
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;

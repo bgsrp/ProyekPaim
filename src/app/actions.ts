@@ -1,33 +1,33 @@
 'use server';
 
 import {
-  demandForecastingFlow,
-  ForecastDemandInput,
+  forecastDemand,
+  type ForecastDemandInput,
 } from '@/ai/flows/demand-forecasting';
 import {
-  earlyProcurementWarningsFlow,
-  EarlyProcurementWarningsInput,
+  earlyProcurementWarnings,
+  type EarlyProcurementWarningsInput,
 } from '@/ai/flows/early-procurement-warnings';
 import {
-  reorderRecommendationsFlow,
-  ReorderRecommendationsInput,
+  reorderRecommendations,
+  type ReorderRecommendationsInput,
 } from '@/ai/flows/reorder-recommendations';
 
 export async function forecastDemandAction(input: ForecastDemandInput) {
-  const result = await demandForecastingFlow(input);
+  const result = await forecastDemand(input);
   return result;
 }
 
 export async function reorderRecommendationsAction(
   input: ReorderRecommendationsInput
 ) {
-  const result = await reorderRecommendationsFlow(input);
+  const result = await reorderRecommendations(input);
   return result;
 }
 
 export async function earlyProcurementWarningsAction(
   input: EarlyProcurementWarningsInput
 ) {
-  const result = await earlyProcurementWarningsFlow(input);
+  const result = await earlyProcurementWarnings(input);
   return result;
 }
