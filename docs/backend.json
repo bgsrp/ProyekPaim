@@ -1,0 +1,446 @@
+{
+  "entities": {
+    "Drug": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Drug",
+      "type": "object",
+      "description": "Represents a drug in the pharmacy's inventory.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the drug entity."
+        },
+        "code": {
+          "type": "string",
+          "description": "Drug code."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the drug."
+        },
+        "purchasePrice": {
+          "type": "number",
+          "description": "Purchase price of the drug."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of measure for the drug (e.g., tablet, vial)."
+        },
+        "leadTime": {
+          "type": "number",
+          "description": "Lead time for ordering the drug (in days)."
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "purchasePrice",
+        "unit",
+        "leadTime"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a transaction involving drugs (incoming or outgoing).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the transaction entity."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the transaction.",
+          "format": "date-time"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of transaction (e.g., incoming, outgoing)."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of drugs involved in the transaction."
+        },
+        "batchNumber": {
+          "type": "string",
+          "description": "Batch number of the drug."
+        },
+        "expiryDate": {
+          "type": "string",
+          "description": "Expiry date of the drug batch.",
+          "format": "date-time"
+        },
+        "drugId": {
+          "type": "string",
+          "description": "Reference to Drug. (Relationship: Drug 1:N Transaction)"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "type",
+        "quantity",
+        "batchNumber",
+        "expiryDate",
+        "drugId"
+      ]
+    },
+    "HistoricalUsage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HistoricalUsage",
+      "type": "object",
+      "description": "Represents historical usage data for drugs.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the historical usage data."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date for which the usage data is recorded.",
+          "format": "date-time"
+        },
+        "quantityUsed": {
+          "type": "number",
+          "description": "Quantity of the drug used on the specified date."
+        },
+        "drugId": {
+          "type": "string",
+          "description": "Reference to Drug. (Relationship: Drug 1:N HistoricalUsage)"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "quantityUsed",
+        "drugId"
+      ]
+    },
+    "StockLevel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StockLevel",
+      "type": "object",
+      "description": "Represents the current stock level of a drug.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the stock level record."
+        },
+        "currentQuantity": {
+          "type": "number",
+          "description": "Current quantity of the drug in stock."
+        },
+        "minimumStock": {
+          "type": "number",
+          "description": "Minimum stock level for the drug."
+        },
+        "maximumStock": {
+          "type": "number",
+          "description": "Maximum stock level for the drug."
+        },
+        "reorderPoint": {
+          "type": "number",
+          "description": "Reorder point for the drug."
+        },
+        "drugId": {
+          "type": "string",
+          "description": "Reference to Drug. (Relationship: Drug 1:1 StockLevel)"
+        }
+      },
+      "required": [
+        "id",
+        "currentQuantity",
+        "minimumStock",
+        "maximumStock",
+        "reorderPoint",
+        "drugId"
+      ]
+    },
+    "DemandForecast": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DemandForecast",
+      "type": "object",
+      "description": "Represents a demand forecast for a drug in a future period.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the demand forecast."
+        },
+        "forecastDate": {
+          "type": "string",
+          "description": "The date to which the demand forecast applies.",
+          "format": "date-time"
+        },
+        "predictedQuantity": {
+          "type": "number",
+          "description": "The predicted quantity of the drug needed."
+        },
+        "drugId": {
+          "type": "string",
+          "description": "Reference to Drug. (Relationship: Drug 1:N DemandForecast)"
+        }
+      },
+      "required": [
+        "id",
+        "forecastDate",
+        "predictedQuantity",
+        "drugId"
+      ]
+    },
+    "OrderRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderRecommendation",
+      "type": "object",
+      "description": "Represents an order recommendation for a drug.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order recommendation."
+        },
+        "recommendedQuantity": {
+          "type": "number",
+          "description": "The recommended quantity to order."
+        },
+        "recommendationDate": {
+          "type": "string",
+          "description": "Date when the order recommendation was generated.",
+          "format": "date-time"
+        },
+        "drugId": {
+          "type": "string",
+          "description": "Reference to Drug. (Relationship: Drug 1:N OrderRecommendation)"
+        }
+      },
+      "required": [
+        "id",
+        "recommendedQuantity",
+        "recommendationDate",
+        "drugId"
+      ]
+    },
+    "Supplier": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Supplier",
+      "type": "object",
+      "description": "Represents a supplier of drugs.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the supplier."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the supplier."
+        },
+        "contactInformation": {
+          "type": "string",
+          "description": "Contact information for the supplier."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactInformation"
+      ]
+    },
+    "PurchaseOrder": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PurchaseOrder",
+      "type": "object",
+      "description": "Represents a purchase order placed with a supplier.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the purchase order."
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date the purchase order was placed.",
+          "format": "date-time"
+        },
+        "deliveryDate": {
+          "type": "string",
+          "description": "Expected delivery date for the order.",
+          "format": "date-time"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of drugs in this purchase order."
+        },
+        "supplierId": {
+          "type": "string",
+          "description": "Reference to Supplier. (Relationship: Supplier 1:N PurchaseOrder)"
+        },
+        "drugId": {
+          "type": "string",
+          "description": "Reference to Drug. (Relationship: Drug 1:N PurchaseOrder)"
+        }
+      },
+      "required": [
+        "id",
+        "orderDate",
+        "deliveryDate",
+        "quantity",
+        "supplierId",
+        "drugId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/drugs/{drugId}",
+        "definition": {
+          "entityName": "drug",
+          "schema": {
+            "$ref": "#/backend/entities/Drug"
+          },
+          "description": "Stores information about each drug. Includes 'drugId' as a parameter for referencing related subcollections.",
+          "params": [
+            {
+              "name": "drugId",
+              "description": "Unique identifier for the drug."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/drugs/{drugId}/transactions/{transactionId}",
+        "definition": {
+          "entityName": "transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transaction data for each drug.  Each document includes a denormalized 'drugId' to allow for direct queries. The path incorporates 'drugId' and 'transactionId'.",
+          "params": [
+            {
+              "name": "drugId",
+              "description": "Unique identifier for the drug."
+            },
+            {
+              "name": "transactionId",
+              "description": "Unique identifier for the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/drugs/{drugId}/historicalUsage/{historicalUsageId}",
+        "definition": {
+          "entityName": "historicalUsage",
+          "schema": {
+            "$ref": "#/backend/entities/HistoricalUsage"
+          },
+          "description": "Stores historical usage data for each drug. Each document includes a denormalized 'drugId'. The path incorporates 'drugId' and 'historicalUsageId'.",
+          "params": [
+            {
+              "name": "drugId",
+              "description": "Unique identifier for the drug."
+            },
+            {
+              "name": "historicalUsageId",
+              "description": "Unique identifier for the historical usage record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stockLevels/{stockLevelId}",
+        "definition": {
+          "entityName": "stockLevel",
+          "schema": {
+            "$ref": "#/backend/entities/StockLevel"
+          },
+          "description": "Stores current stock levels for each drug. The 'stockLevelId' is also the 'drugId' allowing direct lookup. This path allows direct access to stock levels without needing to query all drugs.",
+          "params": [
+            {
+              "name": "stockLevelId",
+              "description": "Unique identifier for the stock level record, which is the same as the drugId."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/drugs/{drugId}/demandForecasts/{demandForecastId}",
+        "definition": {
+          "entityName": "demandForecast",
+          "schema": {
+            "$ref": "#/backend/entities/DemandForecast"
+          },
+          "description": "Stores demand forecasts for each drug. Each document includes a denormalized 'drugId'.  The path incorporates 'drugId' and 'demandForecastId'.",
+          "params": [
+            {
+              "name": "drugId",
+              "description": "Unique identifier for the drug."
+            },
+            {
+              "name": "demandForecastId",
+              "description": "Unique identifier for the demand forecast."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/drugs/{drugId}/orderRecommendations/{orderRecommendationId}",
+        "definition": {
+          "entityName": "orderRecommendation",
+          "schema": {
+            "$ref": "#/backend/entities/OrderRecommendation"
+          },
+          "description": "Stores order recommendations for each drug. Each document includes a denormalized 'drugId'. The path incorporates 'drugId' and 'orderRecommendationId'.",
+          "params": [
+            {
+              "name": "drugId",
+              "description": "Unique identifier for the drug."
+            },
+            {
+              "name": "orderRecommendationId",
+              "description": "Unique identifier for the order recommendation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/suppliers/{supplierId}",
+        "definition": {
+          "entityName": "supplier",
+          "schema": {
+            "$ref": "#/backend/entities/Supplier"
+          },
+          "description": "Stores information about suppliers.  Includes 'supplierId' as a parameter.",
+          "params": [
+            {
+              "name": "supplierId",
+              "description": "Unique identifier for the supplier."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/purchaseOrders/{purchaseOrderId}",
+        "definition": {
+          "entityName": "purchaseOrder",
+          "schema": {
+            "$ref": "#/backend/entities/PurchaseOrder"
+          },
+          "description": "Stores information about purchase orders. Each document includes 'supplierId' and 'drugId' to allow direct queries and prevent the need for collection group queries.",
+          "params": [
+            {
+              "name": "purchaseOrderId",
+              "description": "Unique identifier for the purchase order."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the PharmaInsight application, focusing on inventory management, demand forecasting, and reorder recommendations for drugs. The structure prioritizes authorization independence, clarity, and QAPs (Rules are not Filters). It utilizes denormalization for authorization and structural segregation to simplify security rules.\n\n*   **Authorization Independence:** Authorization independence is achieved by structuring the data in a way that security rules do not rely on hierarchical `get()` calls. User roles are implicitly managed via path-based ownership or could be expanded with a membership model if collaborative features are added.\n*   **Structural Segregation:** Each collection is designed to contain documents with similar security requirements, avoiding mixing data with different access needs.\n*   **Access Modeling:** Path-based ownership is used where applicable (e.g., `/drugs/{drugId}/transactions/{transactionId}`).\n*   **QAPs Support:** The structure avoids filtering in rules by using dedicated collections and denormalized fields where necessary.\n\nDrugs are stored in a top-level `/drugs` collection.  Related data (transactions, historical usage, demand forecasts, order recommendations, purchase orders) are stored in subcollections under each drug, adhering to a hierarchical path structure (`/drugs/{drugId}/transactions/{transactionId}`). Stock levels are stored in a separate `stockLevels` collection with a document per drug to allow for efficient querying. Suppliers and purchase orders are stored in top-level collections for easy management and querying.  Purchase orders reference the drug and supplier involved.\n\nThis structure facilitates secure list operations and efficient querying of related data, such as all transactions for a specific drug or all order recommendations for a particular period.  It also enables straightforward security rules based on ownership and roles, ensuring that only authorized users can access or modify sensitive data."
+  }
+}

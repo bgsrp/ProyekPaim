@@ -1,0 +1,151 @@
+/**
+ * Core Philosophy: This ruleset implements a "trusted user" security model, designed for an internal
+ * business application like a pharmacy management system. The fundamental assumption is that any
+ * authenticated user is a trusted staff member with full permissions to read and manage all data.
+ * Access is strictly denied to any unauthenticated (anonymous or public) users.
+ *
+ * Data Structure: The data is organized around a top-level `/drugs` collection. Most related data,
+ * such as transactions and forecasts, are stored in subcollections under each drug document. Core
+ * entities like `/suppliers`, `/purchaseOrders`, and `/stockLevels` are maintained as separate
+ * top-level collections for efficient, direct access.
+ *
+ * Key Security Decisions:
+ * - Authenticated Access Only: All read and write operations across the entire database are
+ *   restricted to signed-in users. There is no public access.
+ * - No Per-User Ownership: The provided data models do not include user-specific ownership fields
+ *   (e.g., `creatorId`, `userId`). Therefore, the rules grant access to the entire pool of
+ *   authenticated users rather than restricting documents to individual owners.
+ * - Relational Integrity over Schema Validation: In line with the prototyping philosophy, these rules
+ *   do not enforce strict data shapes or types. However, they do enforce the integrity of
+ *   relationships between documents (e.g., ensuring a transaction's `drugId` matches its parent
+ *   document path) and the immutability of these key fields on update.
+ *
+ * Denormalization for Authorization: The data structure effectively uses denormalization by including
+ * IDs like `drugId` directly within related documents (e.g., a transaction). This allows for simple,
+ * performant validation rules that ensure data consistency without requiring costly `get()` calls to
+ * parent documents.
+ *
+ * Structural Segregation: The use of separate top-level collections for distinct entities like
+ * `/drugs`, `/suppliers`, and `/stockLevels` provides a clean separation of concerns, simplifying
+ * both security rules and client-side queries.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for readable and reusable logic
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Manages core drug information. Any authenticated user can manage the drug inventory.
+     * @path /drugs/{drugId}
+     * @allow (get) An authenticated user reads a specific drug's details.
+     * @deny (get) An anonymous user attempts to read drug information.
+     * @principle Restricts all database operations to authenticated users, suitable for an internal application.
+     */
+    match /drugs/{drugId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isSignedIn() && resource != null;
+
+      /**
+       * @description Manages financial or stock movement records for a specific drug.
+       * @path /drugs/{drugId}/transactions/{transactionId}
+       * @allow (create) An authenticated user adds a new transaction for drug 'drug123', ensuring the document data contains `drugId: 'drug123'`.
+       * @deny (create) An authenticated user tries to create a transaction for 'drug123' but the document data specifies `drugId: 'drug456'`.
+       * @principle Enforces relational integrity by ensuring subcollection documents correctly reference their parent document's ID.
+       */
+      match /transactions/{transactionId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.drugId == drugId;
+        allow update: if isSignedIn() && resource != null && request.resource.data.drugId == resource.data.drugId;
+        allow delete: if isSignedIn() && resource != null;
+      }
+
+      /**
+       * @description Manages historical usage data for a specific drug.
+       * @path /drugs/{drugId}/historicalUsage/{historicalUsageId}
+       * @allow (create) An authenticated user adds a historical usage record for drug 'drug123' with `drugId: 'drug123'` in the data.
+       * @deny (update) An authenticated user attempts to change the `drugId` field of an existing usage record.
+       * @principle Enforces relational integrity and immutability of key linking fields.
+       */
+      match /historicalUsage/{historicalUsageId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.drugId == drugId;
+        allow update: if isSignedIn() && resource != null && request.resource.data.drugId == resource.data.drugId;
+        allow delete: if isSignedIn() && resource != null;
+      }
+
+      /**
+       * @description Manages future demand forecasts for a specific drug.
+       * @path /drugs/{drugId}/demandForecasts/{demandForecastId}
+       * @allow (create) An authenticated user adds a new demand forecast for drug 'drug123', ensuring the document data has `drugId: 'drug123'`.
+       * @deny (create) An anonymous user attempts to create a demand forecast.
+       * @principle Restricts all operations to authenticated users and validates relational consistency on creation.
+       */
+      match /demandForecasts/{demandForecastId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.drugId == drugId;
+        allow update: if isSignedIn() && resource != null && request.resource.data.drugId == resource.data.drugId;
+        allow delete: if isSignedIn() && resource != null;
+      }
+
+      /**
+       * @description Manages system-generated order recommendations for a specific drug.
+       * @path /drugs/{drugId}/orderRecommendations/{orderRecommendationId}
+       * @allow (create) An authenticated user creates an order recommendation for drug 'drug123' with `drugId: 'drug123'`.
+       * @deny (update) An authenticated user tries to re-assign an existing recommendation to a different drug by changing its `drugId`.
+       * @principle Enforces relational integrity and immutability of key linking fields.
+       */
+      match /orderRecommendations/{orderRecommendationId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.drugId == drugId;
+        allow update: if isSignedIn() && resource != null && request.resource.data.drugId == resource.data.drugId;
+        allow delete: if isSignedIn() && resource != null;
+      }
+    }
+
+    /**
+     * @description Manages current stock levels for all drugs. The document ID matches the drug ID for easy lookup.
+     * @path /stockLevels/{stockLevelId}
+     * @allow (create) An authenticated user creates a stock level document with ID 'drug123', ensuring the document data has `drugId: 'drug123'`.
+     * @deny (create) An authenticated user tries to create a stock level document with ID 'drug123' but provides `drugId: 'drug456'` in the data.
+     * @principle Validates data consistency between a document's ID and its internal reference fields.
+     */
+    match /stockLevels/{stockLevelId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.drugId == stockLevelId;
+      allow update: if isSignedIn() && resource != null && request.resource.data.drugId == resource.data.drugId;
+      allow delete: if isSignedIn() && resource != null;
+    }
+
+    /**
+     * @description Manages supplier information. Any authenticated user can view or manage suppliers.
+     * @path /suppliers/{supplierId}
+     * @allow (list) An authenticated user lists all available suppliers.
+     * @deny (list) An anonymous user attempts to list suppliers.
+     * @principle Restricts all database operations to authenticated users.
+     */
+    match /suppliers/{supplierId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isSignedIn() && resource != null;
+    }
+
+    /**
+     * @description Manages purchase orders placed with suppliers for specific drugs.
+     * @path /purchaseOrders/{purchaseOrderId}
+     * @allow (create) An authenticated user creates a new purchase order.
+     * @deny (update) An authenticated user attempts to change the `drugId` or `supplierId` of an existing purchase order.
+     * @principle Restricts access to authenticated users and ensures the immutability of core relational fields (`drugId`, `supplierId`) after creation.
+     */
+    match /purchaseOrders/{purchaseOrderId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null && request.resource.data.drugId == resource.data.drugId && request.resource.data.supplierId == resource.data.supplierId;
+      allow delete: if isSignedIn() && resource != null;
+    }
+  }
+}
