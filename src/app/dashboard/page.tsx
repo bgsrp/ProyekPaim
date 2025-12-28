@@ -13,12 +13,12 @@ import { columns } from '@/components/dashboard/inventory-table/columns';
 import { addDays, isBefore } from 'date-fns';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { type Drug } from '@/lib/types';
-import { collection, addDoc, writeBatch } from 'firebase/firestore';
+import { collection, writeBatch, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { mockDrugs } from '@/lib/data';
 import { useState } from 'react';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import {
   Card,
   CardDescription,
@@ -40,10 +40,10 @@ export default function DashboardPage() {
     setIsSeeding(true);
     try {
       const batch = writeBatch(firestore);
+      const drugsCol = collection(firestore, 'drugs');
       mockDrugs.forEach((drug) => {
-        const docRef = collection(firestore, 'drugs');
-        // We pass the plain object to addDoc, Firestore generates the ID
-        batch.set(doc(docRef), drug);
+        const docRef = doc(drugsCol); // Correctly create a new document reference
+        batch.set(docRef, drug);
       });
       await batch.commit();
       toast({
