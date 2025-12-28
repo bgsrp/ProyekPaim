@@ -28,6 +28,7 @@ export interface Transaction {
 
 export interface TransactionWithDrugName extends Transaction {
     drugName: string;
+    supplier: string;
 }
 
 export interface UserProfile {

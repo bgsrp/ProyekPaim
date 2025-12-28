@@ -64,4 +64,8 @@ export const columns: ColumnDef<TransactionWithDrugName>[] = [
     accessorKey: 'batchNumber',
     header: 'No. Batch',
   },
+  {
+      accessorKey: 'supplier',
+      header: 'Pemasok',
+  }
 ];

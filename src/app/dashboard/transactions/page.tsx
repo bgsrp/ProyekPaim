@@ -1,7 +1,7 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { type Drug, type Transaction } from '@/lib/types';
+import { type Drug, type Transaction, type TransactionWithDrugName } from '@/lib/types';
 import { collection } from 'firebase/firestore';
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTable } from '@/components/dashboard/transactions-table/data-table';
@@ -34,12 +34,13 @@ export default function TransactionsPage() {
         )
     }
     
-    // Augment transactions with drug names
-    const augmentedTransactions = transactions?.map(tx => {
+    // Augment transactions with drug names and supplier
+    const augmentedTransactions: TransactionWithDrugName[] = transactions?.map(tx => {
         const drug = drugs?.find(d => d.id === tx.drugId);
         return {
             ...tx,
             drugName: drug?.name || 'Unknown',
+            supplier: drug?.supplier || 'Unknown',
         }
     }) ?? [];
 
