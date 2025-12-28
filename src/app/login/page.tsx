@@ -14,9 +14,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFirebase } from '@/firebase';
 import Link from 'next/link';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { User, Users } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+
+const demoAccounts = {
+  'manager@example.com': 'manager',
+  'staff@example.com': 'staff',
+  'admin@example.com': 'admin',
+};
+const demoPassword = 'password';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -24,7 +34,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { auth, user, isUserLoading } = useFirebase();
+  const { auth, firestore, user, isUserLoading } = useFirebase();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -40,18 +51,42 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       // Listener onAuthStateChanged akan menangani pengalihan
     } catch (err: any) {
-      let friendlyMessage = 'Gagal masuk. Silakan coba lagi.';
-      switch (err.code) {
-        case 'auth/user-not-found':
-        case 'auth/wrong-password':
-        case 'auth/invalid-credential':
-          friendlyMessage = 'Email atau kata sandi salah.';
-          break;
-        case 'auth/invalid-email':
-          friendlyMessage = 'Format email tidak valid.';
-          break;
-      }
-      setError(friendlyMessage);
+        const isDemo = Object.keys(demoAccounts).includes(email) && password === demoPassword;
+
+        // Jika ini adalah akun demo dan tidak ditemukan, buat akun baru.
+        if (isDemo && (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential')) {
+            try {
+                const role = demoAccounts[email as keyof typeof demoAccounts];
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const newUser = userCredential.user;
+
+                const userDocRef = doc(firestore, 'users', newUser.uid);
+                await setDoc(userDocRef, {
+                    uid: newUser.uid,
+                    email: newUser.email,
+                    role: role,
+                    createdAt: new Date().toISOString(),
+                });
+
+                toast({
+                    title: `Akun demo ${role} dibuat!`,
+                    description: "Anda akan diarahkan ke dasbor."
+                });
+                // Pengalihan akan ditangani oleh useEffect
+                return; 
+            } catch (signupErr: any) {
+                setError('Gagal membuat akun demo. Silakan coba lagi.');
+            }
+        } else {
+            // Menangani kesalahan login lainnya
+            let friendlyMessage = 'Gagal masuk. Silakan coba lagi.';
+            if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+                friendlyMessage = 'Email atau kata sandi salah.';
+            } else if (err.code === 'auth/invalid-email') {
+                friendlyMessage = 'Format email tidak valid.';
+            }
+            setError(friendlyMessage);
+        }
     } finally {
         setLoading(false);
     }
@@ -59,7 +94,7 @@ export default function LoginPage() {
 
   const handleDemoLogin = (demoEmail: string, demoPass: string) => {
     setEmail(demoEmail);
-    setPassword(demoPass);
+setPassword(demoPass);
   }
 
   if (isUserLoading || user) {
@@ -119,7 +154,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2"><Users className="h-5 w-5"/> Akun Demo</CardTitle>
-          <CardDescription>Gunakan akun di bawah ini untuk mencoba berbagai peran. Kata sandi untuk semua akun adalah <span className="font-bold">password</span>.</CardDescription>
+          <CardDescription>Gunakan akun di bawah ini untuk mencoba berbagai peran. Kata sandi untuk semua akun adalah <span className="font-bold">{demoPassword}</span>.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
             <Alert>
@@ -127,7 +162,7 @@ export default function LoginPage() {
                 <AlertTitle>Manager</AlertTitle>
                 <AlertDescription className="flex justify-between items-center">
                     <span>manager@example.com</span>
-                    <Button variant="ghost" size="sm" onClick={() => handleDemoLogin('manager@example.com', 'password')}>Gunakan</Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleDemoLogin('manager@example.com', demoPassword)}>Gunakan</Button>
                 </AlertDescription>
             </Alert>
             <Alert>
@@ -135,7 +170,7 @@ export default function LoginPage() {
                 <AlertTitle>Staff</AlertTitle>
                 <AlertDescription className="flex justify-between items-center">
                     <span>staff@example.com</span>
-                    <Button variant="ghost" size="sm" onClick={() => handleDemoLogin('staff@example.com', 'password')}>Gunakan</Button>
+                    <Button variant="ghost" size-="sm" onClick={() => handleDemoLogin('staff@example.com', demoPassword)}>Gunakan</Button>
                 </AlertDescription>
             </Alert>
              <Alert>
@@ -143,10 +178,9 @@ export default function LoginPage() {
                 <AlertTitle>Admin</AlertTitle>
                 <AlertDescription className="flex justify-between items-center">
                     <span>admin@example.com</span>
-                    <Button variant="ghost" size="sm" onClick={() => handleDemoLogin('admin@example.com', 'password')}>Gunakan</Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleDemoLogin('admin@example.com', demoPassword)}>Gunakan</Button>
                 </AlertDescription>
             </Alert>
-            <p className="text-xs text-muted-foreground">Catatan: Jika akun demo belum ada, silakan <Link href="/signup" className="underline">daftar</Link> menggunakan email di atas terlebih dahulu.</p>
         </CardContent>
       </Card>
 
